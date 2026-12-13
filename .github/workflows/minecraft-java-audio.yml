@@ -1,0 +1,50 @@
+name: Minecraft Java Audio Downloader
+
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "ID versi Java dipisahkan koma. Kosong = rilis stabil terbaru."
+        required: false
+        type: string
+        default: ""
+      max_workers:
+        description: "Jumlah unduhan paralel"
+        required: true
+        type: choice
+        options:
+          - "4"
+          - "6"
+          - "8"
+          - "12"
+        default: "8"
+
+permissions:
+  contents: read
+
+jobs:
+  download-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Java audio assets
+        env:
+          MC_VERSIONS: ${{ inputs.versions }}
+          MAX_WORKERS: ${{ inputs.max_workers }}
+        run: python scripts/download_java_audio.py
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-java-audio
+          path: output/*.zip
+          if-no-files-found: error
+          retention-days: 3
