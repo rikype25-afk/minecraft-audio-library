@@ -79,21 +79,29 @@ def main() -> None:
         index = get_json(asset_index["url"])
         selected = []
         for logical_path, item in index.get("objects", {}).items():
-            if logical_path.startswith("sounds/"):
+            if logical_path.startswith("minecraft/sounds/"):
                 selected.append((version, logical_path, item["hash"]))
 
         reports.append({
             "version": version,
             "asset_index": asset_index.get("id"),
+            "matched_prefix": "minecraft/sounds/",
             "sound_objects": len(selected),
-            "status": "queued",
+            "status": "queued" if selected else "no_sound_objects",
         })
         tasks.extend(selected)
         print(f"[{version}] {len(selected)} objek audio")
 
+    if not tasks:
+        raise SystemExit(
+            "Tidak ada objek audio yang cocok dengan awalan 'minecraft/sounds/' "
+            "pada versi yang dipilih. Arsip tidak dibuat. Periksa manifest dan asset index."
+        )
+
     def download_one(task: tuple[str, str, str]) -> tuple[bool, dict]:
         version, logical_path, digest = task
-        destination = ROOT / version / logical_path
+        archive_path = logical_path.removeprefix("minecraft/")
+        destination = ROOT / version / archive_path
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists() and destination.stat().st_size:
             return True, {"version": version, "path": logical_path, "status": "cached"}
@@ -105,14 +113,23 @@ def main() -> None:
             return False, {"version": version, "path": logical_path, "error": str(error)}
 
     failures = []
+    successful_downloads = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         futures = [executor.submit(download_one, task) for task in tasks]
         for number, future in enumerate(concurrent.futures.as_completed(futures), start=1):
             success, result = future.result()
-            if not success:
+            if success:
+                successful_downloads += 1
+            else:
                 failures.append(result)
             if number % 100 == 0 or number == len(futures):
                 print(f"Progress: {number}/{len(futures)}")
+
+    if successful_downloads == 0:
+        raise SystemExit(
+            "Semua unduhan audio gagal dan tidak ada file audio yang berhasil disimpan. "
+            "Arsip tidak dibuat; periksa koneksi dan asset CDN Mojang."
+        )
 
     report = {
         "source": "Mojang Java version manifest and asset indexes",
