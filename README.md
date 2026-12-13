@@ -59,6 +59,16 @@ Repository ini sengaja **Public** sesuai pilihan pemilik. Hanya kode workflow, s
 
 Audio Minecraft tetap merupakan kekayaan intelektual Mojang/Microsoft dan tunduk pada Minecraft EULA serta pedoman penggunaan yang berlaku. Jangan menganggap audio bebas royalti atau bebas redistribusi, dan jangan membagikan ulang arsip ekstraksi sebagai paket aset mandiri. Periksa ketentuan resmi sebelum penggunaan komersial atau monetisasi.
 
+## Bedrock Audio Release
+
+The Bedrock workflow creates a metadata-only GitHub Release. It downloads the official Mojang Bedrock Samples archive temporarily on the GitHub runner, extracts the inventory/report, and publishes only metadata plus a SHA-256 checksum. No audio payload is attached to the Release.
+
+Run **Minecraft Bedrock Audio Metadata Release** from Actions. A release named `Minecraft Bedrock Audio Metadata N` is created with tag `bedrock-metadata-N`. Its assets are:
+- `Minecraft_Bedrock_Metadata.zip` — source release report, manifest, limitations, and rights notice only.
+- `Minecraft_Bedrock_Metadata.sha256` — checksum for the metadata ZIP.
+
+The temporary source audio archive is not uploaded as an Actions artifact or attached to the Release. Because this repository is Public, do not add extracted audio to Releases, commits, Pages, or publicly downloadable Actions artifacts. The combined builder workflow still creates an audio-containing ZIP artifact; do not run that workflow in this public repository if the intention is to keep extracted audio unpublished.
+
 ## File utama
 
 - `.github/workflows/minecraft-audio-library.yml` — builder gabungan.
