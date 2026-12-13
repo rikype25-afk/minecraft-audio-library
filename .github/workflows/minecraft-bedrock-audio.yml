@@ -1,17 +1,17 @@
-name: Minecraft Bedrock Audio Downloader
+name: Minecraft Bedrock Audio Metadata Release
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: minecraft-bedrock-audio
   cancel-in-progress: false
 
 jobs:
-  download-bedrock-audio:
+  build-metadata-release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -23,13 +23,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Download official Bedrock sample audio
+      - name: Download official Bedrock sample audio to temporary runner storage
         run: python scripts/download_bedrock_audio.py
 
-      - name: Upload Bedrock audio archive
-        uses: actions/upload-artifact@v4
+      - name: Create metadata-only release bundle
+        run: python scripts/package_bedrock_metadata.py
+
+      - name: Publish metadata package to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: minecraft-bedrock-audio
-          path: output/Minecraft_Bedrock_Audio.zip
-          if-no-files-found: error
-          retention-days: 7
+          tag_name: bedrock-metadata-${{ github.run_number }}
+          name: Minecraft Bedrock Audio Metadata ${{ github.run_number }}
+          body: |
+            Metadata and source inventory for the official Mojang Bedrock Samples audio.
+
+            **This release contains no Minecraft audio files.** It includes only the source release report, limitations, rights notice, and SHA-256 checksum.
+
+            Audio remains subject to Mojang/Microsoft terms. This repository is public; extracted audio is intentionally not attached to this Release.
+          files: |
+            output/Minecraft_Bedrock_Metadata.zip
+            output/Minecraft_Bedrock_Metadata.sha256
+          fail_on_unmatched_files: true
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
