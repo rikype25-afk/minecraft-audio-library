@@ -1,79 +1,36 @@
-# RIKYPEE Auto Random Video Editor
+# Minecraft Audio Library
 
-Editor otomatis berbasis Python + FFmpeg untuk menyusun video panjang menjadi montage acak yang dibisukan.
+Repositori untuk menyiapkan pustaka audio Minecraft bagi kebutuhan produksi animasi dan video.
 
-## Konfigurasi default
+## Minecraft Java Edition — downloader
 
-| Parameter | Nilai |
-|---|---:|
-| Durasi setiap klip | 3 detik |
-| Durasi hasil | 30 menit |
-| Jumlah klip | 600 |
-| Resolusi | 1920 × 1080 (1080p) |
-| Frame rate | 30 FPS |
-| Audio | Mute / tanpa audio |
-| Pengacakan | Seimbang antar-sumber |
+Workflow **Minecraft Java Audio Downloader** mengambil objek audio `sounds/` yang tercantum pada asset index resmi Mojang, lalu mengemasnya sebagai ZIP GitHub Actions Artifact.
 
-## Cara kerja
+### Menjalankan dari Android
 
-1. Setiap video sumber dinormalisasi ke 1080p, 30 FPS, H.264, dan tanpa audio.
-2. Video dipecah menjadi segmen berdurasi 3 detik.
-3. Segmen yang tidak utuh di bagian akhir sumber dibuang.
-4. Sistem mengambil 600 klip dengan pola round-robin acak agar sumber video lebih merata.
-5. FFmpeg menggabungkan klip menjadi satu MP4 berdurasi target 30 menit.
-6. Laporan proses dibuat di `output/render-report.json`.
+1. Pastikan repository diatur **Private** sebelum menjalankan downloader. Jangan simpan hasil ekstraksi audio ke Git.
+2. Buka **Actions → Minecraft Java Audio Downloader → Run workflow**.
+3. Isi `versions` dengan ID versi dipisahkan koma, atau kosongkan untuk rilis stabil terbaru. Contoh: `1.20.4,1.19.4,1.12.2`.
+4. Pilih jumlah unduhan paralel, lalu jalankan workflow.
+5. Setelah selesai, buka ringkasan workflow run dan unduh artifact **minecraft-java-audio**.
+6. Ekstrak ZIP di Android menggunakan ZArchiver.
 
-## Menjalankan melalui GitHub Actions
+Hasil mempertahankan path `<versi>/sounds/...`. Musik, ambience, UI, mob, dan efek lain ikut terambil jika tercantum pada asset index versi tersebut.
 
-Workflow: **Actions → Render Random Montage → Run workflow**.
+## Batasan penting
 
-### 1. Siapkan video sumber
+- Workflow ini hanya untuk **Java Edition**. Bedrock memerlukan jalur sumber dan workflow terpisah.
+- Tidak ada jaminan seluruh audio klasik dari semua versi lama tersedia. Hanya objek yang dirujuk indeks versi yang dipilih yang diambil.
+- Proses memerlukan akses internet ke manifest, asset index, dan object server Mojang.
+- Audio Minecraft adalah kekayaan intelektual Mojang/Microsoft. Jangan menganggapnya bebas royalti atau bebas redistribusi. Patuhi Minecraft Usage Guidelines dan ketentuan yang berlaku, terutama untuk video/animasi monetisasi.
+- Jangan commit atau membagikan ulang arsip hasil ekstraksi. Gunakan repository Private dan batasi akses artifact.
 
-- Buat GitHub Release pada repository ini.
-- Beri tag, misalnya `source-v1`.
-- Lampirkan file video sebagai Release assets: MP4, MOV, MKV, AVI, WEBM, atau M4V.
-- Untuk mode satu video, lampirkan satu file. Untuk mode banyak video, lampirkan beberapa file sekaligus.
-- Jangan memasukkan video sumber ke Git commit.
+## File utama
 
-### 2. Jalankan render
+- `.github/workflows/minecraft-java-audio.yml` — workflow unduhan manual.
+- `scripts/download_java_audio.py` — pengambil aset Java dari indeks resmi.
+- `MINECRAFT_AUDIO_RIGHTS.md` — catatan hak penggunaan.
 
-1. Buka tab **Actions**.
-2. Pilih **Render Random Montage**.
-3. Tekan **Run workflow**.
-4. Isi `release_tag` sesuai tag Release, misalnya `source-v1`.
-5. `shuffle_seed` boleh dikosongkan. Isi angka jika ingin pengacakan yang dapat diulang.
-6. Jalankan workflow dan tunggu sampai selesai.
+## File proyek lama
 
-### 3. Ambil hasil
-
-Jika workflow berhasil, buka ringkasan run dan unduh artifact bernama `rikypee-random-montage`. Di dalamnya terdapat MP4 dan laporan JSON.
-
-## Menjalankan secara lokal
-
-Persyaratan: Python 3.10+ serta FFmpeg dan FFprobe yang tersedia di PATH.
-
-Letakkan video di folder `input/`, lalu jalankan:
-
-```bash
-python src/editor.py
-```
-
-Opsi seed:
-
-```bash
-python src/editor.py --seed 12345
-```
-
-## Catatan penting
-
-- GitHub Actions memakai runner sementara yang disediakan GitHub. Ini bukan VPS atau penyimpanan cloud pihak ketiga, tetapi proses render tetap berjalan pada komputer runner GitHub, bukan langsung di HP.
-- Batas waktu job dikonfigurasi 6 jam. Kuota Actions, kapasitas disk, batas ukuran artifact, dan retensi tetap mengikuti kebijakan serta paket akun GitHub.
-- File video besar dapat membuat hasil MP4 terlalu besar untuk artifact. Periksa batas artifact GitHub sebelum render sumber berukuran besar.
-- Video sumber harus memiliki total materi yang cukup untuk menghasilkan 600 segmen utuh. Jika tidak cukup, proses akan berhenti dengan pesan error.
-- Render pertama belum dianggap tervalidasi sampai workflow dijalankan dengan video uji dan hasilnya diperiksa.
-
-## Struktur proyek
-
-- `src/editor.py` — mesin pemrosesan video.
-- `.github/workflows/render.yml` — workflow render manual.
-- `.gitignore` — mengecualikan input, file sementara, dan output dari Git.
+File editor video yang sudah ada sebelum repositori ini dialihkan namanya tetap dipertahankan agar tidak terhapus. File tersebut bukan bagian dari downloader Minecraft dan dapat ditinjau atau diarsipkan secara terpisah.
