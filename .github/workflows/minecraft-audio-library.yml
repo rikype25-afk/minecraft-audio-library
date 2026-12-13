@@ -1,0 +1,60 @@
+name: Minecraft Audio Library Builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      java_versions:
+        description: "ID versi Java dipisahkan koma. Kosong = rilis stabil terbaru. Contoh: 1.21.11,1.20.4,1.12.2"
+        required: false
+        type: string
+        default: ""
+      max_workers:
+        description: "Jumlah unduhan paralel Java"
+        required: true
+        type: choice
+        options:
+          - "4"
+          - "6"
+          - "8"
+          - "12"
+        default: "8"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minecraft-audio-library-builder
+  cancel-in-progress: false
+
+jobs:
+  build-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Java audio from Mojang asset indexes
+        env:
+          MC_VERSIONS: ${{ inputs.java_versions }}
+          MAX_WORKERS: ${{ inputs.max_workers }}
+        run: python scripts/download_java_audio.py
+
+      - name: Download audio from official Bedrock Samples
+        run: python scripts/download_bedrock_audio.py
+
+      - name: Organize, catalog, and run lightweight QA
+        run: python scripts/build_unified_library.py
+
+      - name: Upload combined library
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-audio-library-complete
+          path: output/Minecraft_Audio_Library_Complete.zip
+          if-no-files-found: error
+          retention-days: 7
