@@ -85,6 +85,8 @@ def main() -> None:
                         key = (edition, digest)
                         duplicate_note = "same-content-duplicate-within-edition" if key in seen else ""
                         seen.add(key)
+                        category_path = f"Minecraft_Audio_Library/{category}/{edition}/{original}"
+                        dest.writestr(category_path, data)
                         catalog.append({
                             "edition": edition,
                             "category": category,
