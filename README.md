@@ -1,45 +1,70 @@
 # Minecraft Audio Library
 
-Repositori untuk menyiapkan pustaka audio Minecraft bagi kebutuhan produksi animasi dan video.
+Pustaka kerja audio Minecraft untuk kebutuhan editing video dan produksi animasi. Repository ini menyimpan **skrip dan workflow**, bukan file audio hasil ekstraksi.
 
-## Minecraft Java Edition — downloader
+## Build gabungan Java + Bedrock
 
-Workflow **Minecraft Java Audio Downloader** mengambil objek audio `sounds/` yang tercantum pada asset index resmi Mojang, lalu mengemasnya sebagai ZIP GitHub Actions Artifact.
+Workflow **Minecraft Audio Library Builder** menjalankan tiga langkah secara berurutan:
+
+1. Mengunduh audio Java dari asset index resmi Mojang.
+2. Mengambil audio yang tersedia di rilis resmi Mojang Bedrock Samples.
+3. Membuat satu ZIP gabungan, salinan kategori, katalog CSV, dan laporan QA ringan.
 
 ### Menjalankan dari Android
 
-1. Pastikan repository diatur **Private** sebelum menjalankan downloader. Jangan simpan hasil ekstraksi audio ke Git.
-2. Buka **Actions → Minecraft Java Audio Downloader → Run workflow**.
-3. Isi `versions` dengan ID versi dipisahkan koma, atau kosongkan untuk rilis stabil terbaru. Contoh: `1.20.4,1.19.4,1.12.2`.
-4. Pilih jumlah unduhan paralel, lalu jalankan workflow.
-5. Setelah selesai, buka ringkasan workflow run dan unduh artifact **minecraft-java-audio**.
-6. Ekstrak ZIP di Android menggunakan ZArchiver.
+1. Buka [Minecraft Audio Library Builder](https://github.com/rikype25-afk/minecraft-audio-library/actions/workflows/minecraft-audio-library.yml).
+2. Tekan **Run workflow**.
+3. Isi `java_versions` dengan ID versi Java dipisahkan koma, atau kosongkan untuk rilis stabil terbaru. Contoh: `1.21.11,1.20.4,1.12.2`. Pastikan ID versi memang tersedia di manifest Mojang.
+4. Pilih jumlah unduhan paralel.
+5. Jalankan workflow dan tunggu sampai status **Success**.
+6. Buka ringkasan run, lalu unduh artifact **minecraft-audio-library-complete**.
+7. Ekstrak ZIP di Android menggunakan ZArchiver.
 
-Hasil mempertahankan path `<versi>/sounds/...`. Musik, ambience, UI, mob, dan efek lain ikut terambil jika tercantum pada asset index versi tersebut.
+**Catatan:** Builder mengunduh ulang sumber Java dan Bedrock pada setiap proses. Jika sebelumnya Anda mengunduh beberapa versi Java, masukkan kembali semua ID versi yang ingin disertakan.
 
-## Batasan penting
+## Struktur ZIP gabungan
 
-- Workflow ini hanya untuk **Java Edition**. Bedrock memerlukan jalur sumber dan workflow terpisah.
-- Tidak ada jaminan seluruh audio klasik dari semua versi lama tersedia. Hanya objek yang dirujuk indeks versi yang dipilih yang diambil.
-- Proses memerlukan akses internet ke manifest, asset index, dan object server Mojang.
-- Audio Minecraft adalah kekayaan intelektual Mojang/Microsoft. Jangan menganggapnya bebas royalti atau bebas redistribusi. Patuhi Minecraft Usage Guidelines dan ketentuan yang berlaku, terutama untuk video/animasi monetisasi.
-- Jangan commit atau membagikan ulang arsip hasil ekstraksi. Gunakan repository Private dan batasi akses artifact.
+```text
+Minecraft_Audio_Library/
+├── 00_SOURCE_ARCHIVES/
+│   ├── 01_JAVA_EDITION/
+│   └── 02_BEDROCK_EDITION/
+├── 01_CREATURES/
+├── 02_BLOCKS_AND_ITEMS/
+├── 03_PLAYER_AND_GAMEPLAY/
+├── 04_AMBIENCE/
+├── 05_MUSIC/
+├── 06_UI_AND_INTERFACE/
+├── 07_UNCLASSIFIED_REVIEW/
+└── 09_CATALOG/
+    ├── audio-catalog.csv
+    └── qa-report.json
+```
+
+Folder kategori merupakan pengelompokan otomatis berdasarkan nama/path file. Klasifikasi ini bersifat perkiraan; periksa folder `07_UNCLASSIFIED_REVIEW` dan cocokkan suara sebelum digunakan. Folder `00_SOURCE_ARCHIVES` mempertahankan path sumber asli.
+
+## Pemeriksaan kualitas
+
+Builder melakukan pemeriksaan integritas ZIP, ukuran file, hash SHA-256, pemeriksaan signature dasar untuk format audio yang dikenal, dan pencatatan kemungkinan file duplikat. Pemeriksaan ini **bukan** pengujian playback/decoding penuh; dengarkan sampel di aplikasi audio sebelum produksi.
+
+## Batasan sumber
+
+- **Java:** hanya mengambil file `sounds/` yang dirujuk oleh asset index versi Java yang dipilih. Audio historis yang tidak dirujuk indeks tersebut tidak otomatis tersedia.
+- **Bedrock:** hanya mengambil audio yang tersedia dalam rilis resmi [Mojang Bedrock Samples](https://github.com/Mojang/bedrock-samples). Ini bukan ekstraksi lengkap game Bedrock; musik, ambience, audio historis, atau bank audio tertentu dapat tidak tersedia.
+- Workflow memerlukan koneksi internet ke layanan resmi Mojang dan GitHub.
+
+## Hak penggunaan dan repository publik
+
+Repository ini sengaja **Public** sesuai pilihan pemilik. Hanya kode workflow, skrip, dokumentasi, dan metadata proyek yang disimpan di Git. Hasil ekstraksi audio disimpan sebagai GitHub Actions Artifact sementara, bukan di-commit ke repository.
+
+Audio Minecraft tetap merupakan kekayaan intelektual Mojang/Microsoft dan tunduk pada Minecraft EULA serta pedoman penggunaan yang berlaku. Jangan menganggap audio bebas royalti atau bebas redistribusi, dan jangan membagikan ulang arsip ekstraksi sebagai paket aset mandiri. Periksa ketentuan resmi sebelum penggunaan komersial atau monetisasi.
 
 ## File utama
 
-- `.github/workflows/minecraft-java-audio.yml` — workflow unduhan manual.
-- `scripts/download_java_audio.py` — pengambil aset Java dari indeks resmi.
+- `.github/workflows/minecraft-audio-library.yml` — builder gabungan.
+- `.github/workflows/minecraft-java-audio.yml` — downloader Java terpisah.
+- `.github/workflows/minecraft-bedrock-audio.yml` — downloader sampel Bedrock terpisah.
+- `scripts/download_java_audio.py` — downloader Java.
+- `scripts/download_bedrock_audio.py` — extractor sampel audio Bedrock.
+- `scripts/build_unified_library.py` — pengelompokan, katalog, dan QA ringan.
 - `MINECRAFT_AUDIO_RIGHTS.md` — catatan hak penggunaan.
-
-## File proyek lama
-
-File editor video yang sudah ada sebelum repositori ini dialihkan namanya tetap dipertahankan agar tidak terhapus. File tersebut bukan bagian dari downloader Minecraft dan dapat ditinjau atau diarsipkan secara terpisah.
-
-
-## Minecraft Bedrock Edition audio
-
-Run the **Minecraft Bedrock Audio Downloader** workflow from the Actions tab. It downloads the latest official Mojang Bedrock Samples `-full.zip`, then extracts only audio files and sound metadata into an artifact named `minecraft-bedrock-audio`.
-
-**Important limitation:** this is the audio included in the official sample release, not a complete dump of the installed Bedrock game. The sample repository is a reference set and may omit proprietary music and ambience banks, historical audio, or other vanilla assets. The archive includes a report listing exactly what was found.
-
-Source: [Mojang/bedrock-samples releases](https://github.com/Mojang/bedrock-samples/releases). Files are subject to the Minecraft EULA; do not redistribute extracted audio as a standalone pack.
