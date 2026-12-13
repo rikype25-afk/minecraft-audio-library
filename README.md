@@ -34,3 +34,12 @@ Hasil mempertahankan path `<versi>/sounds/...`. Musik, ambience, UI, mob, dan ef
 ## File proyek lama
 
 File editor video yang sudah ada sebelum repositori ini dialihkan namanya tetap dipertahankan agar tidak terhapus. File tersebut bukan bagian dari downloader Minecraft dan dapat ditinjau atau diarsipkan secara terpisah.
+
+
+## Minecraft Bedrock Edition audio
+
+Run the **Minecraft Bedrock Audio Downloader** workflow from the Actions tab. It downloads the latest official Mojang Bedrock Samples `-full.zip`, then extracts only audio files and sound metadata into an artifact named `minecraft-bedrock-audio`.
+
+**Important limitation:** this is the audio included in the official sample release, not a complete dump of the installed Bedrock game. The sample repository is a reference set and may omit proprietary music and ambience banks, historical audio, or other vanilla assets. The archive includes a report listing exactly what was found.
+
+Source: [Mojang/bedrock-samples releases](https://github.com/Mojang/bedrock-samples/releases). Files are subject to the Minecraft EULA; do not redistribute extracted audio as a standalone pack.
